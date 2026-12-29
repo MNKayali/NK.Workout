@@ -13,11 +13,15 @@ const NOTE_STYLE = {
 }
 
 // A single exercise on the Workout screen.
-export default function ExerciseCard({ entry, exIndex, onSetChange, onSwap }) {
+export default function ExerciseCard({ entry, originalId, exIndex, onSetChange, onSwap }) {
   const ex = getExercise(entry.exerciseId)
   if (!ex) return null
   const doneCount = entry.sets.filter((s) => s.done).length
-  const swapOptions = [entry.exerciseId, ...ex.swaps.filter((id) => id !== entry.exerciseId)]
+  // Built from the original exercise, so the list stays the same after swapping.
+  const swapOptions = [...new Set([originalId, ...getExercise(originalId).swaps, entry.exerciseId])]
+  const alsoSaved = Object.entries(entry.stash || {})
+    .map(([id, sets]) => [id, sets.filter((s) => s.done).length])
+    .filter(([, n]) => n > 0)
   const accent = ex.groups[0] === 'legs' ? 'green' : ex.groups[0] === 'back' || ex.groups[0] === 'arms' ? 'orange' : 'blue'
   const hasPhoto = !!getMedia(entry.exerciseId)
 
@@ -81,8 +85,8 @@ export default function ExerciseCard({ entry, exIndex, onSetChange, onSwap }) {
                   >
                     {swapOptions.map((id) => (
                       <option key={id} value={id}>
-                        {id === entry.exerciseId ? '↺ ' : ''}
                         {getExercise(id).name}
+                        {id === originalId ? ' (original)' : ''}
                       </option>
                     ))}
                   </select>
@@ -92,6 +96,12 @@ export default function ExerciseCard({ entry, exIndex, onSetChange, onSwap }) {
             </div>
           </div>
         </div>
+
+        {alsoSaved.map(([id, n]) => (
+          <p key={id} className="mt-2 text-xs text-ink-soft">
+            Also saving {n} ticked {n === 1 ? 'set' : 'sets'} of {getExercise(id).name}.
+          </p>
+        ))}
 
         <div className="mt-3 space-y-2">
           {entry.sets.map((set, j) => (

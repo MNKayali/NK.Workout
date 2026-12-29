@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useWorkout } from '../store/WorkoutContext.jsx'
 import { bmi, bmiLabel, bmr } from '../lib/calories.js'
+import BackupCard from '../components/BackupCard.jsx'
 import Card from '../components/Card.jsx'
 
 function NumField({ label, value, onChange, unit, min, max, step = 1, inputMode = 'numeric' }) {
@@ -113,6 +114,8 @@ export default function Profile() {
       <p className="text-center text-xs text-ink-soft">
         Used for calorie estimates. Stored only on this device.
       </p>
+
+      <BackupCard />
     </div>
   )
 }

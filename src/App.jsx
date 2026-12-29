@@ -1,4 +1,7 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
+import { useWorkout } from './store/WorkoutContext.jsx'
+import { isRecent } from './lib/draft.js'
 import BottomNav from './components/BottomNav.jsx'
 import Home from './screens/Home.jsx'
 import Workout from './screens/Workout.jsx'
@@ -11,6 +14,18 @@ import Profile from './screens/Profile.jsx'
 export default function App() {
   const { pathname } = useLocation()
   const hideNav = pathname.startsWith('/workout')
+  const { draft } = useWorkout()
+  const navigate = useNavigate()
+  const launched = useRef(false)
+
+  // If the phone closed the app mid-workout, reopen straight into it.
+  useEffect(() => {
+    if (launched.current) return
+    launched.current = true
+    if ((pathname === '/' || pathname === '/index.html') && isRecent(draft)) {
+      navigate(`/workout/${draft.type}`)
+    }
+  }, [draft, pathname, navigate])
 
   return (
     <div className={`mx-auto min-h-full max-w-md bg-canvas${!hideNav ? ' pt-[env(safe-area-inset-top)]' : ''}`}>

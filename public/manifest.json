@@ -2,7 +2,7 @@
   "name": "Arden Gym Tracker",
   "short_name": "Arden Gym",
   "description": "Workout planner and progress tracker for Arden Club, Solihull",
-  "start_url": "index.html",
+  "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F4F7FB",

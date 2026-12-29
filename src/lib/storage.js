@@ -75,6 +75,22 @@ export function lastLogForExercise(state, exerciseId) {
   return null
 }
 
+// The exercises to save from a finished draft. Sets ticked on an exercise that was then
+// swapped out are kept too.
+export function finishedExercises(draft) {
+  const out = draft.exercises.map(({ stash, originalId, ...entry }) => entry)
+  for (const { stash = {} } of draft.exercises) {
+    for (const [exerciseId, sets] of Object.entries(stash)) {
+      const done = sets.filter((s) => s.done)
+      if (!done.length) continue
+      const i = out.findIndex((e) => e.exerciseId === exerciseId)
+      if (i >= 0) out[i] = { ...out[i], sets: [...out[i].sets, ...done] }
+      else out.push({ exerciseId, machine: getExercise(exerciseId).machine, sets: done })
+    }
+  }
+  return out
+}
+
 // Build a fresh in-progress workout for `type`, prefilling weights/reps from the
 // last session of that type (falling back to the exercise's own last log, then defaults).
 export function buildWorkoutDraft(state, type) {

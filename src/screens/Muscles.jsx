@@ -1,15 +1,15 @@
-import { useNavigate } from 'react-router-dom'
 import { useWorkout } from '../store/WorkoutContext.jsx'
 import { getExercise } from '../data/exercises.js'
 import { SESSION_COLOR } from '../data/sessions.js'
 import { recoverySnapshot, recommendSessions, startOfWeek } from '../lib/recovery.js'
+import useStartWorkout from '../hooks/useStartWorkout.js'
 import Card from '../components/Card.jsx'
 import BodyDiagram from '../components/BodyDiagram.jsx'
 import RecoveryGrid from '../components/RecoveryGrid.jsx'
 
 export default function Muscles() {
-  const { sessions, startWorkout } = useWorkout()
-  const navigate = useNavigate()
+  const { sessions } = useWorkout()
+  const begin = useStartWorkout()
 
   const weekStart = startOfWeek()
   const trainedRegions = new Set()
@@ -25,11 +25,6 @@ export default function Muscles() {
 
   const snapshot = recoverySnapshot(sessions)
   const ranked = recommendSessions(sessions)
-
-  const begin = (type) => {
-    startWorkout(type)
-    navigate(`/workout/${type}`)
-  }
 
   return (
     <div className="px-4 pt-5">

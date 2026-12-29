@@ -3,6 +3,7 @@ import { useWorkout } from '../store/WorkoutContext.jsx'
 import { SESSIONS, SESSION_ORDER, SESSION_COLOR } from '../data/sessions.js'
 import { startOfWeek } from '../lib/recovery.js'
 import StatStrip from '../components/StatStrip.jsx'
+import useStartWorkout from '../hooks/useStartWorkout.js'
 import Card from '../components/Card.jsx'
 import ExerciseIllustration from '../components/ExerciseIllustration.jsx'
 
@@ -10,17 +11,13 @@ const fmtDay = (d) =>
   new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
 export default function Home() {
-  const { sessions, startWorkout } = useWorkout()
+  const { sessions, draft } = useWorkout()
   const navigate = useNavigate()
+  const begin = useStartWorkout()
 
   const weekStart = startOfWeek()
   const thisWeek = sessions.filter((s) => new Date(s.date) >= weekStart).length
   const recent = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3)
-
-  const begin = (type) => {
-    startWorkout(type)
-    navigate(`/workout/${type}`)
-  }
 
   return (
     <div className="px-4 pt-5">
@@ -44,6 +41,19 @@ export default function Home() {
       </header>
 
       <StatStrip total={sessions.length} thisWeek={thisWeek} goal={3} />
+
+      {draft && SESSIONS[draft.type] && (
+        <Card as="button" onClick={() => navigate(`/workout/${draft.type}`)} className="mt-4 flex w-full items-center gap-3 p-4 text-left active:scale-[0.99] transition">
+          <span className="h-12 w-1.5 shrink-0 rounded-full" style={{ background: SESSION_COLOR[draft.type] }} />
+          <div className="min-w-0 flex-1">
+            <div className="text-base font-bold">Unfinished {SESSIONS[draft.type].title}</div>
+            <div className="text-xs text-ink-soft">
+              {fmtDay(draft.date)} · {draft.exercises.flatMap((e) => e.sets).filter((s) => s.done).length} sets done
+            </div>
+          </div>
+          <span className="shrink-0 rounded-full bg-blue px-4 py-2 text-sm font-bold text-white">Resume</span>
+        </Card>
+      )}
 
       <h2 className="mb-2.5 mt-6 text-lg font-bold">Today's sessions</h2>
       <div className="space-y-3">

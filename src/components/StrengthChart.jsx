@@ -60,7 +60,7 @@ export default function StrengthChart({ sessions, exerciseId, metric = 'weight' 
       </div>
 
       {/* Bars */}
-      <div className="flex h-14 items-end gap-1">
+      <div className="flex h-14 items-stretch gap-1">
         {points.map((p, i) => {
           const h = Math.max(10, Math.round((p.value / max) * 100))
           const isLast = i === points.length - 1

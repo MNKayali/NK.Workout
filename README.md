@@ -18,6 +18,12 @@ Arden Club, Solihull. Built with React + Vite + Tailwind, persisting to
 - **Equipment** — filter tabs (All / Machines / Free Weights / Cardio) with status dots.
 - **Session detail** — edit any weight/reps (auto-saves), remove exercises, delete sessions.
 
+## Resume and backup
+
+An unfinished workout reopens automatically (within 12 hours of the last change) and can
+always be resumed from Home. Profile → Backup saves all history to a file and restores it;
+restoring adds missing sessions and never deletes existing ones.
+
 ## Develop
 
 ```bash

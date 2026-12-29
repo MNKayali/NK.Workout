@@ -4,7 +4,7 @@ function fmtElapsed(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-export default function StickyProgress({ done, total, title, color = 'var(--color-blue)', onCancel, elapsed }) {
+export default function StickyProgress({ done, total, title, color = 'var(--color-blue)', onCancel, onBack, elapsed }) {
   const pct = total ? Math.round((done / total) * 100) : 0
   return (
     <div
@@ -13,7 +13,14 @@ export default function StickyProgress({ done, total, title, color = 'var(--colo
     >
       <div className="mx-auto max-w-md">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-bold">{title}</span>
+          <div className="flex items-center gap-2">
+            {onBack && (
+              <button onClick={onBack} aria-label="Back to Home, keeping this workout" className="-my-1 py-1 pr-1 text-sm font-semibold text-blue">
+                ‹ Home
+              </button>
+            )}
+            <span className="font-bold">{title}</span>
+          </div>
           <div className="flex items-center gap-3">
             {elapsed != null && (
               <span className="font-mono text-xs tabular-nums text-ink-soft">{fmtElapsed(elapsed)}</span>
