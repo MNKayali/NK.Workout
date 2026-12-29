@@ -89,7 +89,12 @@ export default function SessionDetail() {
                   </div>
                 </div>
                 <button
-                  onClick={() => removeSessionExercise(session.id, exIndex)}
+                  onClick={() => {
+                    const last = session.exercises.length === 1 ? ' This also deletes the session.' : ''
+                    if (window.confirm(`Remove ${ex.name} from this session?${last}`)) {
+                      removeSessionExercise(session.id, exIndex)
+                    }
+                  }}
                   aria-label="remove exercise"
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-canvas text-ink-soft active:scale-95"
                 >

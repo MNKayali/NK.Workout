@@ -5,10 +5,12 @@ import {
   newId,
   buildWorkoutDraft,
   lastLogForExercise,
+  finishedExercises,
   loadProfile,
   saveProfile,
 } from '../lib/storage.js'
 import { getExercise } from '../data/exercises.js'
+import { originalExerciseId } from '../lib/draft.js'
 
 const DRAFT_KEY = 'nk_gym_v3_draft'
 
@@ -35,6 +37,17 @@ function makeExerciseEntry(state, exerciseId) {
   }
 }
 
+// Swap the exercise in one slot. The slot remembers its original exercise, and the sets
+// of every exercise tried in it, so switching back restores what was already ticked.
+function swapEntry(state, entry, index, newExerciseId) {
+  if (newExerciseId === entry.exerciseId) return entry
+  const originalId = originalExerciseId(state.draft, index)
+  const { [newExerciseId]: saved, ...stash } = entry.stash || {}
+  stash[entry.exerciseId] = entry.sets
+  const next = makeExerciseEntry(state, newExerciseId)
+  return { ...next, sets: saved || next.sets, originalId, stash }
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case 'START_WORKOUT':
@@ -55,24 +68,39 @@ function reducer(state, action) {
               ),
             },
       )
-      return { ...state, draft: { ...state.draft, exercises } }
+      return { ...state, draft: { ...state.draft, exercises, updatedAt: new Date().toISOString() } }
     }
 
     case 'SWAP_DRAFT_EXERCISE': {
       if (!state.draft) return state
       const exercises = state.draft.exercises.map((e, i) =>
-        i !== action.exIndex ? e : makeExerciseEntry(state, action.newExerciseId),
+        i !== action.exIndex ? e : swapEntry(state, e, i, action.newExerciseId),
       )
-      return { ...state, draft: { ...state.draft, exercises } }
+      return { ...state, draft: { ...state.draft, exercises, updatedAt: new Date().toISOString() } }
     }
 
     case 'FINISH_WORKOUT': {
       if (!state.draft) return state
-      const startedAt = state.draft.startedAt || state.draft.date
-      const endedAt = new Date().toISOString()
+      const exercises = finishedExercises(state.draft)
+      if (!exercises.some((e) => e.sets.some((s) => s.done))) return state
+      const { updatedAt, ...draft } = state.draft
+      const startedAt = draft.startedAt || draft.date
+      // A workout resumed hours later ends at the last set logged, not when it was saved.
+      const idle = updatedAt && Date.now() - new Date(updatedAt) > 60 * 60 * 1000
+      const endedAt = idle ? updatedAt : new Date().toISOString()
       const durationSec = Math.max(0, Math.round((new Date(endedAt) - new Date(startedAt)) / 1000))
-      const session = { id: newId(), ...state.draft, endedAt, durationSec }
+      const session = { id: action.id, ...draft, exercises, endedAt, durationSec }
       return { ...state, sessions: [session, ...state.sessions], draft: null }
+    }
+
+    case 'IMPORT_BACKUP': {
+      const known = new Set(state.sessions.map((s) => s.id))
+      const added = action.backup.sessions.filter((s) => !known.has(s.id))
+      return {
+        ...state,
+        sessions: [...state.sessions, ...added].sort((x, y) => new Date(y.date) - new Date(x.date)),
+        profile: { ...action.backup.profile, ...state.profile },
+      }
     }
 
     case 'SET_PROFILE':
@@ -159,7 +187,12 @@ export function WorkoutProvider({ children }) {
         dispatch({ type: 'UPDATE_DRAFT_SET', exIndex, setIndex, patch }),
       swapDraftExercise: (exIndex, newExerciseId) =>
         dispatch({ type: 'SWAP_DRAFT_EXERCISE', exIndex, newExerciseId }),
-      finishWorkout: () => dispatch({ type: 'FINISH_WORKOUT' }),
+      finishWorkout: () => {
+        const id = newId()
+        dispatch({ type: 'FINISH_WORKOUT', id })
+        return id
+      },
+      importBackup: (backup) => dispatch({ type: 'IMPORT_BACKUP', backup }),
       deleteSession: (id) => dispatch({ type: 'DELETE_SESSION', id }),
       updateSessionSet: (sessionId, exIndex, setIndex, patch) =>
         dispatch({ type: 'UPDATE_SESSION_SET', sessionId, exIndex, setIndex, patch }),

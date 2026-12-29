@@ -16,11 +16,11 @@ function relDate(d) {
 }
 
 // Recovery card per muscle group: status badge + last trained + recovery % bar.
-export default function RecoveryGrid({ snapshot }) {
+export default function RecoveryGrid({ snapshot, onSelect }) {
   return (
     <div className="grid grid-cols-2 gap-2.5">
       {snapshot.map((g) => (
-        <Card key={g.id} className="p-3">
+        <Card key={g.id} as="button" onClick={() => onSelect(g.id)} className="p-3 text-left active:scale-[0.98] transition">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold">{g.label}</span>
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${BADGE[g.status.key]}`}>
