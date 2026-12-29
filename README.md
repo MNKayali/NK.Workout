@@ -6,16 +6,14 @@ Arden Club, Solihull. Built with React + Vite + Tailwind, persisting to
 
 ## Features
 
-- **Home** — greeting, weekly stats (sessions · this week · 3× goal), three session
-  cards, and recent sessions.
-- **Workout** — single scrollable session: per-exercise illustration, muscle-highlight
-  diagram, machine name, swap dropdown, and per-set tick + weight stepper + rep chips
-  (no typing). Sticky progress + save bar. Weights auto-prefill from your last session.
-- **Progress** — monthly calendar with coloured dots (Blue Push / Orange Pull / Green
-  Legs), per-exercise strength trend bars (last 8 sessions), and full session list.
-- **Muscles** — full-body diagram of this week's worked muscles, recovery grid
-  (Ready / Recovering / Fatigued), and "Recommended today" ranking.
-- **Equipment** — filter tabs (All / Machines / Free Weights / Cardio) with status dots.
+- **Home** — the recommended session for today (by muscle recovery), the other two, weekly
+  goal and recent sessions.
+- **Workout** — one exercise open at a time, per-set tick, weight stepper and rep chips, swap
+  list, 90-second rest timer, and a summary with new records on finishing.
+- **Progress** — headline, top wins, lifts ready for more weight, AI Coach, and tap-to-open
+  exercises, calendar, history and totals.
+- **Muscles** — this week's worked muscles and recovery; tap a muscle to see its exercises.
+- **Exercises** — library with instructions, records, charts and history.
 - **Session detail** — edit any weight/reps (auto-saves), remove exercises, delete sessions.
 
 ## Resume and backup

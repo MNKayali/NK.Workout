@@ -106,3 +106,72 @@ export function suggestNextWeight(sessions, exerciseId) {
   }
   return { tone: 'hold', text: `On track — push for ${high} reps at ${topWeight} kg` }
 }
+
+const DAY = 24 * 60 * 60 * 1000
+
+// Sessions containing a completed set of this exercise, oldest first, with those sets.
+export function exerciseHistory(sessions, exerciseId) {
+  return sessions
+    .map((s) => ({
+      id: s.id,
+      date: s.date,
+      sets: s.exercises
+        .filter((e) => e.exerciseId === exerciseId)
+        .flatMap((e) => e.sets.filter((set) => set.done)),
+    }))
+    .filter((h) => h.sets.length)
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+}
+
+// Heaviest set; most reps breaks a tie (and decides bodyweight exercises).
+const beats = (a, b) => a.weight > b.weight || (a.weight === b.weight && a.reps > b.reps)
+
+export const bestSet = (history) =>
+  history.flatMap((h) => h.sets).reduce((best, s) => (!best || beats(s, best) ? s : best), null)
+
+export function fmtSet(set, exercise) {
+  if (exercise.cardio) return `${set.reps} min`
+  if (!set.weight) return `${set.reps} reps`
+  return `${set.weight} kg × ${set.reps}`
+}
+
+function trackedStrengthIds(sessions) {
+  const ids = new Set(sessions.flatMap((s) => s.exercises.map((e) => e.exerciseId)))
+  return [...ids].filter((id) => getExercise(id) && !getExercise(id).cardio)
+}
+
+// Exercises whose top weight (or reps, if unweighted) rose in the last 30 days.
+export function recentWins(sessions, now = Date.now()) {
+  const cutoff = now - 30 * DAY
+  return trackedStrengthIds(sessions)
+    .map((id) => {
+      const history = exerciseHistory(sessions, id)
+      const before = bestSet(history.filter((h) => new Date(h.date) < cutoff))
+      const since = bestSet(history.filter((h) => new Date(h.date) >= cutoff))
+      if (!before || !since) return null
+      const key = before.weight || since.weight ? 'weight' : 'reps'
+      if (!(since[key] > before[key])) return null
+      return { id, from: before[key], to: since[key], unit: key === 'weight' ? 'kg' : 'reps' }
+    })
+    .filter(Boolean)
+    .sort((a, b) => (b.to - b.from) / (b.from || 1) - (a.to - a.from) / (a.from || 1))
+}
+
+export function readyForMore(sessions) {
+  return trackedStrengthIds(sessions)
+    .map((id) => ({ id, ...suggestNextWeight(sessions, id) }))
+    .filter((s) => s.tone === 'up' && !getExercise(s.id).bodyweight)
+}
+
+// Exercises in `session` that beat everything logged before it.
+export function newRecords(sessions, session) {
+  const earlier = sessions.filter((s) => s.id !== session.id && new Date(s.date) < new Date(session.date))
+  return [...new Set(session.exercises.map((e) => e.exerciseId))]
+    .map((id) => {
+      if (!getExercise(id) || getExercise(id).cardio) return null
+      const before = bestSet(exerciseHistory(earlier, id))
+      const now = bestSet(exerciseHistory([session], id))
+      return before && now && beats(now, before) ? { id, before, now } : null
+    })
+    .filter(Boolean)
+}

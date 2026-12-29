@@ -89,7 +89,7 @@ function reducer(state, action) {
       const idle = updatedAt && Date.now() - new Date(updatedAt) > 60 * 60 * 1000
       const endedAt = idle ? updatedAt : new Date().toISOString()
       const durationSec = Math.max(0, Math.round((new Date(endedAt) - new Date(startedAt)) / 1000))
-      const session = { id: newId(), ...draft, exercises, endedAt, durationSec }
+      const session = { id: action.id, ...draft, exercises, endedAt, durationSec }
       return { ...state, sessions: [session, ...state.sessions], draft: null }
     }
 
@@ -187,7 +187,11 @@ export function WorkoutProvider({ children }) {
         dispatch({ type: 'UPDATE_DRAFT_SET', exIndex, setIndex, patch }),
       swapDraftExercise: (exIndex, newExerciseId) =>
         dispatch({ type: 'SWAP_DRAFT_EXERCISE', exIndex, newExerciseId }),
-      finishWorkout: () => dispatch({ type: 'FINISH_WORKOUT' }),
+      finishWorkout: () => {
+        const id = newId()
+        dispatch({ type: 'FINISH_WORKOUT', id })
+        return id
+      },
       importBackup: (backup) => dispatch({ type: 'IMPORT_BACKUP', backup }),
       deleteSession: (id) => dispatch({ type: 'DELETE_SESSION', id }),
       updateSessionSet: (sessionId, exIndex, setIndex, patch) =>

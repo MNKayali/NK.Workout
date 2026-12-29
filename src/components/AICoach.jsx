@@ -60,15 +60,7 @@ export default function AICoach() {
   }
 
   return (
-    <Card className="mb-5 p-4">
-      <div className="mb-1 flex items-center gap-2">
-        <span className="text-lg">🤖</span>
-        <h2 className="text-lg font-bold">AI Coach</h2>
-      </div>
-      <p className="mb-3 text-xs text-ink-soft">
-        A personalised review of your progress, programme and next steps — powered by Claude.
-      </p>
-
+    <Card className="mb-3 p-3">
       {status !== 'done' && (
         <button
           onClick={run}
@@ -80,7 +72,7 @@ export default function AICoach() {
             ? 'Analysing your training…'
             : noData
               ? 'Log a session first'
-              : 'Analyse my progress'}
+              : 'Ask the AI Coach'}
         </button>
       )}
 

@@ -10,10 +10,12 @@ import Muscles from './screens/Muscles.jsx'
 import Equipment from './screens/Equipment.jsx'
 import SessionDetail from './screens/SessionDetail.jsx'
 import Profile from './screens/Profile.jsx'
+import Exercise from './screens/Exercise.jsx'
+import Summary from './screens/Summary.jsx'
 
 export default function App() {
   const { pathname } = useLocation()
-  const hideNav = pathname.startsWith('/workout')
+  const hideNav = pathname.startsWith('/workout') || pathname.startsWith('/summary')
   const { draft } = useWorkout()
   const navigate = useNavigate()
   const launched = useRef(false)
@@ -37,6 +39,8 @@ export default function App() {
         <Route path="/equipment" element={<Equipment />} />
         <Route path="/session/:id" element={<SessionDetail />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/exercise/:id" element={<Exercise />} />
+        <Route path="/summary/:id" element={<Summary />} />
         <Route path="*" element={<Home />} />
       </Routes>
       {!hideNav && <div className="h-[calc(5rem+env(safe-area-inset-bottom))]" aria-hidden />}

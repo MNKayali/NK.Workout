@@ -79,9 +79,13 @@ export function recommendSessions(sessions, now = new Date()) {
       const avgReady = groupArr.length
         ? Math.round(groupArr.reduce((s, g) => s + (pctById[g] ?? 100), 0) / groupArr.length)
         : 100
-      return { type: tpl.type, title: tpl.title, color: tpl.color, avgReady }
+      const last = sessions
+        .filter((s) => s.type === tpl.type)
+        .reduce((max, s) => Math.max(max, new Date(s.date).getTime()), 0)
+      return { type: tpl.type, title: tpl.title, color: tpl.color, avgReady, last }
     })
-    .sort((a, b) => b.avgReady - a.avgReady)
+    // Equally recovered sessions: the one done longest ago comes first.
+    .sort((a, b) => b.avgReady - a.avgReady || a.last - b.last)
 }
 
 export function startOfWeek(d = new Date()) {

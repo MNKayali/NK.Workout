@@ -4,7 +4,7 @@ const TABS = [
   { to: '/', label: 'Home', icon: HomeIcon, end: true },
   { to: '/progress', label: 'Progress', icon: ProgressIcon },
   { to: '/muscles', label: 'Muscles', icon: MuscleIcon },
-  { to: '/equipment', label: 'Equipment', icon: EquipIcon },
+  { to: '/equipment', label: 'Exercises', icon: EquipIcon },
 ]
 
 export default function BottomNav() {
